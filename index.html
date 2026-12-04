@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تحدي الكتاب المقدس الكبرى | تحكم كامل + أصوات + تقليب تلقائي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #050811;
+      --glass: rgba(255, 255, 255, 0.065);
+      --glass-strong: rgba(15, 23, 42, 0.86);
+      --border: rgba(255, 255, 255, 0.14);
+      --primary: #38bdf8;
+      --accent: #818cf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --gold: #facc15;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 85% 10%, #1e1b4b 0%, #090e1a 48%, #050811 100%);
+      color: var(--text);
+      padding: 16px;
+      overflow-x: hidden;
+    }
+    .container { max-width: 1440px; margin: 0 auto; }
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.45);
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-icon {
+      width: 52px; height: 52px; border-radius: 16px;
+      display: grid; place-items: center; font-size: 1.8rem;
+      background: linear-gradient(135deg, rgba(250,204,21,0.24), rgba(56,189,248,0.24));
+      border: 1px solid rgba(250,204,21,0.45);
+    }
+    .brand h1 {
+      margin: 0; font-size: 1.44rem; font-weight: 900;
+      background: linear-gradient(90deg, #facc15, #38bdf8, #a78bfa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .status-line { font-size: 0.85rem; color: var(--muted); }
+    .btn {
+      border: none; border-radius: 14px; padding: 10px 15px;
+      font-size: 0.92rem; font-weight: 700; color: #fff; cursor: pointer;
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.12); }
+    .btn:focus { outline: 3px solid var(--gold); }
+    .btn-ghost { background: rgba(255,255,255,0.08); border: 1px solid var(--border); }
+    .btn-ghost.active-tab, .btn-ghost.active-mode {
+      background: rgba(56,189,248,0.25); border-color: var(--primary); color: #e0f2fe;
+    }
+    .btn-green { background: linear-gradient(135deg, #16a34a, #059669); }
+    .btn-amber { background: linear-gradient(135deg, #d97706, #b45309); }
+    .btn-red { background: linear-gradient(135deg, #dc2626, #991b1b); }
+    .hidden { display: none !important; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+      background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35); color: #bae6fd;
+    }
+
+    .controls-top-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+    @media (max-width: 980px) { .controls-top-grid { grid-template-columns: 1fr; } }
+
+    .levels-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 900px) { .levels-bar { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 520px) { .levels-bar { grid-template-columns: repeat(2, 1fr); } }
+
+    .level-pill {
+      padding: 10px 8px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.05);
+      border: 2px solid var(--border);
+      color: #e2e8f0;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .level-pill.selected {
+      background: linear-gradient(135deg, rgba(250,204,21,0.22), rgba(56,189,248,0.22));
+      border-color: var(--gold);
+      box-shadow: 0 0 16px rgba(250,204,21,0.22);
+      color: #fff;
+    }
+    .level-title { font-weight: 900; font-size: 0.9rem; }
+    .level-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .mix-box {
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(129,140,248,0.12);
+      border: 1px solid rgba(129,140,248,0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 230px;
+    }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 0.88rem; font-weight: 700;
+    }
+    .switch {
+      position: relative; display: inline-block; width: 48px; height: 26px; flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background-color: rgba(148,163,184,0.35); transition: 0.25s; border-radius: 999px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px;
+      background-color: white; transition: 0.25s; border-radius: 50%;
+    }
+    input:checked + .slider { background-color: #22c55e; }
+    input:checked + .slider:before { transform: translateX(22px); }
+
+    .lobby-grid { display: grid; grid-template-columns: 1.3fr 0.85fr 0.85fr; gap: 16px; }
+    @media (max-width: 1140px) { .lobby-grid { grid-template-columns: 1fr; } }
+
+    input, select {
+      width: 100%; padding: 9px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(15,23,42,0.9);
+      color: #fff; font-size: 0.94rem;
+    }
+
+    .chapter-range-box {
+      margin-top: 10px; padding: 12px; border-radius: 16px;
+      background: rgba(15,23,42,0.65); border: 1px solid rgba(250,204,21,0.3);
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; align-items: end;
+    }
+    @media (max-width: 650px) { .chapter-range-box { grid-template-columns: 1fr; } }
+
+    .cat-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 8px; max-height: 270px; overflow-y: auto; margin-top: 10px; padding-left: 4px;
+    }
+    .cat-card {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 14px; padding: 9px 7px; text-align: center; cursor: pointer;
+    }
+    .cat-card.selected {
+      background: rgba(250,204,21,0.2); border-color: var(--gold);
+      box-shadow: 0 0 14px rgba(250,204,21,0.22);
+    }
+
+    .qr-box {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 18px;
+      padding: 14px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 10px auto;
+    }
+    .room-code-big {
+      font-size: 1.4rem; font-weight: 900; letter-spacing: 2px;
+      color: var(--gold); background: rgba(250,204,21,0.12);
+      border: 1px dashed rgba(250,204,21,0.5);
+      padding: 6px 14px; border-radius: 12px; text-align: center;
+    }
+
+    .players-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; max-height: 210px; overflow-y: auto; }
+    .player-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 12px; border-radius: 12px;
+      background: rgba(129,140,248,0.14); border: 1px solid rgba(129,140,248,0.35);
+      font-weight: 700;
+    }
+
+    .scores-strip { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .score-chip {
+      padding: 8px 14px; border-radius: 14px;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+      font-weight: 700; font-size: 0.92rem;
+    }
+    .score-chip.answered-right { border-color: var(--success); background: rgba(34,197,94,0.18); color: #bbf7d0; }
+    .score-chip.answered-wrong { border-color: var(--danger); background: rgba(239,68,68,0.18); color: #fecaca; }
+
+    .hud { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .timer-box {
+      font-size: 1.45rem; font-weight: 900; padding: 8px 20px; border-radius: 16px;
+      background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.5); color: #fcd34d;
+    }
+    .timer-box.danger { background: rgba(239,68,68,0.22); border-color: var(--danger); color: #fca5a5; }
+    .timer-box.paused { background: rgba(148,163,184,0.18); border-color: #94a3b8; color: #e2e8f0; }
+
+    .question-box {
+      margin: 16px 0; padding: 22px; border-radius: 20px;
+      background: var(--glass-strong); border: 1px solid rgba(255,255,255,0.12);
+      font-size: 1.62rem; font-weight: 800; line-height: 1.55;
+    }
+    .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (max-width: 760px) { .options-grid { grid-template-columns: 1fr; } }
+    .opt-btn {
+      text-align: right; padding: 16px 20px; border-radius: 16px;
+      border: 2px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.065);
+      color: #fff; font-size: 1.15rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .opt-btn.correct { background: rgba(34,197,94,0.28) !important; border-color: var(--success) !important; }
+
+    .explain-box {
+      margin-top: 18px; padding: 18px; border-radius: 18px;
+      background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.42);
+    }
+    .source-chip {
+      display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 10px;
+      font-size: 0.9rem; color: #fef08a; background: rgba(234,179,8,0.22); border: 1px solid rgba(250,204,21,0.35);
+    }
+    .auto-next-banner {
+      margin-top: 12px; padding: 10px 14px; border-radius: 14px;
+      background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.4);
+      color: #e0f2fe; font-weight: 700; font-size: 0.95rem;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { padding: 11px 10px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    th { background: rgba(79,70,229,0.28); color: #c7d2fe; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.78); backdrop-filter: blur(8px);
+      display: grid; place-items: center; padding: 16px; z-index: 999;
+    }
+    .modal-card { width: 100%; max-width: 620px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header class="glass">
+    <div class="brand">
+      <div class="brand-icon">✝️</div>
+      <div>
+        <h1>مسابقة الكتاب المقدس الكبرى — تحكم كامل وتقليب تلقائي</h1>
+        <div class="status-line" id="syncStatus">حدد المستوى والسفر والإصحاحات وامسح الـ QR للعب الفردي</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <button class="btn btn-ghost active-mode" id="soundToggleBtn" onclick="toggleSound()">🔊 الصوت: يعمل</button>
+      <button class="btn btn-ghost" onclick="syncFromSheet()">🔄 مزامنة الشيت</button>
+      <button class="btn btn-ghost" onclick="openModal('generateModal')">⚡ توليد بالذكاء الاصطناعي</button>
+      <button class="btn btn-ghost" onclick="openModal('linkModal')">🔗 رابط الشيت</button>
+      <button class="btn btn-ghost" onclick="showScreen('leaderboardScreen')">📊 الترتيب والتقارير</button>
+    </div>
+  </header>
+
+  <section id="lobbySectionWrapper">
+    <div class="glass" style="margin-bottom:16px; padding:14px 18px;">
+      <div class="controls-top-grid">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+            <strong style="font-size:1.02rem; color:#fde047;">🎯 مستوى الصعوبة (5 مستويات):</strong>
+            <span class="badge" id="selectedLevelBadge">المستوى: سهل</span>
+          </div>
+          <div class="levels-bar" id="levelsBar">
+            <div class="level-pill" data-level="تعليمي للأطفال" onclick="selectDifficulty('تعليمي للأطفال')">
+              <div class="level-title">🧸 تعليمي للأطفال</div>
+              <div class="level-sub">مبسط للصغار</div>
+            </div>
+            <div class="level-pill selected" data-level="سهل" onclick="selectDifficulty('سهل')">
+              <div class="level-title">🌱 سهل</div>
+              <div class="level-sub">أحداث وشخصيات</div>
+            </div>
+            <div class="level-pill" data-level="متوسط" onclick="selectDifficulty('متوسط')">
+              <div class="level-title">⚖️ متوسط</div>
+              <div class="level-sub">تفاصيل الإصحاح</div>
+            </div>
+            <div class="level-pill" data-level="متقدم" onclick="selectDifficulty('متقدم')">
+              <div class="level-title">🔥 متقدم</div>
+              <div class="level-sub">دقة وربط أحداث</div>
+            </div>
+            <div class="level-pill" data-level="متعمق" onclick="selectDifficulty('متعمق')">
+              <div class="level-title">🎓 متعمق</div>
+              <div class="level-sub">نبوات ورموز</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mix-box">
+          <div class="toggle-row">
+            <span>🎲 خلط الأسئلة (مختلط)</span>
+            <label class="switch">
+              <input type="checkbox" id="mixToggle" checked onchange="updateMixState()" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <span>⏱️ تشغيل التايمر</span>
+            <label class="switch">
+              <input type="checkbox" id="timerEnabledToggle" checked onchange="updateTimerConfig()" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div style="font-size:0.75rem; color:#cbd5e1;" id="mixHintText">خلط الأسئلة مفعّل • التايمر يعمل</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="lobbyScreen" class="lobby-grid">
+      <div class="glass">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2 style="margin:0;">📖 الأسفار والإصحاحات (66 سفراً)</h2>
+          <span class="badge" id="selectedScopeBadge">كل الكتاب المقدس</span>
+        </div>
+
+        <div style="display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;">
+          <button class="btn btn-ghost active-tab" id="tabALL" onclick="setTestamentFilter('ALL')">🌐 الكل (66)</button>
+          <button class="btn btn-ghost" id="tabOT" onclick="setTestamentFilter('العهد القديم')">📜 العهد القديم (39)</button>
+          <button class="btn btn-ghost" id="tabNT" onclick="setTestamentFilter('العهد الجديد')">✝️ العهد الجديد (27)</button>
+        </div>
+
+        <div class="chapter-range-box">
+          <div>
+            <label style="font-size:0.8rem; color:#fde047; display:block; margin-bottom:4px;">من إصحاح:</label>
+            <input type="number" id="chFromInput" min="1" max="150" value="1" onchange="updateScopeBadge()" />
+          </div>
+          <div>
+            <label style="font-size:0.8rem; color:#fde047; display:block; margin-bottom:4px;">إلى إصحاح:</label>
+            <input type="number" id="chToInput" min="1" max="150" value="150" onchange="updateScopeBadge()" />
+          </div>
+          <div>
+            <label style="font-size:0.8rem; color:#cbd5e1; display:block; margin-bottom:4px;">عدد أسئلة الجولة:</label>
+            <select id="qCountSelect">
+              <option value="5">5 أسئلة</option>
+              <option value="10" selected>10 أسئلة</option>
+              <option value="15">15 سؤالاً</option>
+              <option value="20">20 سؤالاً</option>
+              <option value="30">30 سؤالاً</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:8px;">
+          <input type="text" id="bookSearchInput" placeholder="🔍 ابحث عن اسم السفر (مثل: التكوين، المزامير، متى، أعمال الرسل)..." oninput="renderBooksGrid()" />
+        </div>
+
+        <div class="cat-grid" id="booksGrid"></div>
+      </div>
+
+      <div class="glass" style="text-align:center;">
+        <h2 style="margin:0 0 6px;">📲 امسح الـ QR للانضمام</h2>
+        <div style="color:var(--muted); font-size:0.86rem;">كل متسابق يمسح الكود ويكتب اسمه ويلعب من موبايله</div>
+        <div class="qr-box" id="qrContainer"></div>
+        <div class="room-code-big" id="roomCodeText">BIBLE-0000</div>
+        <div style="margin-top:8px; font-size:0.82rem; color:var(--muted);" id="peerStatusText">جاري تهيئة غرفة الاتصال...</div>
+        <div style="margin-top:8px; display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-ghost" style="padding:7px 12px; font-size:0.84rem;" onclick="copyJoinUrl()">📋 نسخ رابط الموبايل</button>
+          <button class="btn btn-ghost" style="padding:7px 12px; font-size:0.84rem;" onclick="openModal('mobileBaseModal')">⚙️ رابط الموبايل</button>
+        </div>
+      </div>
+
+      <div class="glass">
+        <h2 style="margin:0 0 8px;">🧑 المتسابقون (<span id="playersCount">0</span>)</h2>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="playerNameInput" placeholder="إضافة متسابق يدوياً..." onkeydown="if(event.key==='Enter') addSoloPlayer()" />
+          <button class="btn" onclick="addSoloPlayer()">إضافة</button>
+        </div>
+        <div class="players-list" id="playersList"></div>
+
+        <div style="margin-top:12px; font-size:0.9rem; color:#cbd5e1; line-height:1.75;">
+          📦 إجمالي بنك الأسئلة: <strong style="color:#38bdf8;" id="statQCount">0</strong> سؤال<br>
+          🎯 أسئلة النطاق المختار: <strong style="color:#facc15;" id="matchingQCount">0</strong> سؤال
+        </div>
+
+        <button class="btn btn-green" style="width:100%; margin-top:14px; padding:14px; font-size:1.15rem;" onclick="startBibleGame()">
+          🚀 ابدأ المسابقة الآن
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="glass hidden">
+    <div class="scores-strip" id="liveScoresStrip"></div>
+    <div class="hud">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <span class="badge" id="qIndexBadge">سؤال 1 / 10</span>
+        <span class="badge" id="qBookBadge">السفر والإصحاح</span>
+        <span class="badge" id="qDiffBadge">المستوى</span>
+        <span class="badge" id="answeredCountBadge">إجابات المتسابقين: 0</span>
+      </div>
+
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <div class="timer-box" id="timerBox">⏱️ <span id="timerSec">30</span> ث</div>
+        <button class="btn btn-ghost" id="pauseResumeTimerBtn" onclick="togglePauseTimer()">⏸️ إيقاف التايمر</button>
+        <button class="btn btn-ghost" id="disableTimerBtn" onclick="toggleDisableTimer()">🚫 إلغاء التايمر</button>
+      </div>
+    </div>
+
+    <div class="question-box" id="questionText">...</div>
+    <div class="options-grid" id="optionsGrid"></div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:16px;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-amber" onclick="revealAnswerNow(false)">👁️ كشف الإجابة والشرح</button>
+        <button class="btn btn-red" onclick="endRound()">🏁 إنهاء وحفظ التقرير</button>
+      </div>
+      <button class="btn btn-green hidden" id="nextBtn" onclick="nextQuestion()">السؤال التالي ⬅️</button>
+    </div>
+
+    <div id="explainBox" class="explain-box hidden">
+      <h4 style="margin:0 0 6px; color:#86efac;">✅ الإجابة الصحيحة والشرح والتفسير:</h4>
+      <div id="explainText" style="font-size:1.06rem; line-height:1.68;"></div>
+      <div class="source-chip" id="sourceText">📖 الشاهد الكتابي: -</div>
+
+      <div id="autoNextBanner" class="auto-next-banner hidden">
+        <span id="autoNextCountdownText">⏳ سينتقل تلقائياً للسؤال التالي خلال 5 ثوانٍ...</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-amber" style="padding:6px 12px; font-size:0.84rem;" onclick="pauseAutoAdvanceForReading()">✋ توقف للقراءة</button>
+          <button class="btn btn-green" style="padding:6px 12px; font-size:0.84rem;" onclick="nextQuestion()">الآن ⬅️</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="resultsScreen" class="glass hidden">
+    <h2 style="margin:0 0 6px;">🏆 ترتيب المتسابقين والتقرير النهائي</h2>
+    <div id="saveMsg" style="color:#86efac; font-weight:700; margin-bottom:10px;"></div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>الترتيب</th>
+            <th>المتسابق</th>
+            <th>الصحيحة</th>
+            <th>الخاطئة</th>
+            <th>نسبة الدقة</th>
+            <th>نقاط الإجابات</th>
+            <th>بونص السرعة</th>
+            <th>المجموع الكلي</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-green" onclick="showScreen('lobbySectionWrapper')">🔄 جولة جديدة</button>
+      <button class="btn" onclick="showScreen('leaderboardScreen')">📊 السجل المحفوظ</button>
+    </div>
+  </section>
+
+  <section id="leaderboardScreen" class="glass hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <h2 style="margin:0;">📊 سجل ترتيب المتسابقين والتقارير</h2>
+      <button class="btn" onclick="showScreen('lobbySectionWrapper')">🏠 الرئيسية</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>الترتيب</th>
+            <th>المتسابق</th>
+            <th>النطاق</th>
+            <th>المستوى</th>
+            <th>الصحيحة / الكلي</th>
+            <th>الدقة</th>
+            <th>المجموع الكلي</th>
+            <th>التقييم</th>
+          </tr>
+        </thead>
+        <tbody id="savedLeaderboardBody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<div id="linkModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('linkModal')">
+  <div class="glass modal-card">
+    <h3 style="margin:0 0 8px;">🔗 رابط Google Sheet (Web App /exec)</h3>
+    <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/....../exec" />
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+      <button class="btn btn-ghost" onclick="closeModal('linkModal')">إغلاق</button>
+      <button class="btn btn-green" onclick="saveScriptUrl()">حفظ ومزامنة</button>
+    </div>
+  </div>
+</div>
+
+<div id="generateModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('generateModal')">
+  <div class="glass modal-card">
+    <h3 style="margin:0 0 8px;">⚡ توليد أسئلة من صميم الكتاب المقدس (Gemini AI)</h3>
+    <p style="color:var(--muted); font-size:0.88rem; margin:0 0 10px;">
+      يتم التوليد داخل تبويب <code>Questions</code> في Google Sheet حسب السفر والإصحاح والمستوى:
+    </p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div>
+        <label style="font-size:0.84rem;">السفر (أو الكل):</label>
+        <select id="genBookSelect"></select>
+      </div>
+      <div>
+        <label style="font-size:0.84rem;">مستوى الصعوبة:</label>
+        <select id="genDifficultySelect">
+          <option value="تعليمي للأطفال">🧸 تعليمي للأطفال</option>
+          <option value="سهل" selected>🌱 سهل</option>
+          <option value="متوسط">⚖️ متوسط</option>
+          <option value="متقدم">🔥 متقدم</option>
+          <option value="متعمق">🎓 متعمق</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:0.84rem;">من إصحاح:</label>
+        <input type="number" id="genChFromInput" value="1" min="1" max="150" />
+      </div>
+      <div>
+        <label style="font-size:0.84rem;">إلى إصحاح:</label>
+        <input type="number" id="genChToInput" value="150" min="1" max="150" />
+      </div>
+      <div style="grid-column: span 2;">
+        <label style="font-size:0.84rem;">عدد الأسئلة المطلوب توليدها:</label>
+        <input type="number" id="genCountInput" value="25" min="5" max="100" />
+      </div>
+    </div>
+    <div id="genStatusText" style="margin-top:10px; color:#fde047; font-size:0.88rem;"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+      <button class="btn btn-ghost" onclick="closeModal('generateModal')">إغلاق</button>
+      <button class="btn btn-green" onclick="triggerSheetGeneration()">⚡ ولّد الأسئلة الآن</button>
+    </div>
+  </div>
+</div>
+
+<div id="mobileBaseModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('mobileBaseModal')">
+  <div class="glass modal-card">
+    <h3 style="margin:0 0 8px;">⚙️ رابط صفحة تحكم المتسابق على الموبايل</h3>
+    <input type="text" id="mobileBaseInput" placeholder="https://remonsoter.github.io/quiz-mobile-qr/Player_Mobile_QR.html" />
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+      <button class="btn btn-ghost" onclick="closeModal('mobileBaseModal')">إغلاق</button>
+      <button class="btn btn-green" onclick="saveMobileBase()">حفظ وتحديث الـ QR</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const BOOKS_66 = [
+    { code: 'OT-01', name: 'التكوين', testament: 'العهد القديم', chapters: 50, icon: '🌍' },
+    { code: 'OT-02', name: 'الخروج', testament: 'العهد القديم', chapters: 40, icon: '🔥' },
+    { code: 'OT-03', name: 'اللاويين', testament: 'العهد القديم', chapters: 27, icon: '🕊️' },
+    { code: 'OT-04', name: 'العدد', testament: 'العهد القديم', chapters: 36, icon: '⛺' },
+    { code: 'OT-05', name: 'التثنية', testament: 'العهد القديم', chapters: 34, icon: '📜' },
+    { code: 'OT-06', name: 'يشوع', testament: 'العهد القديم', chapters: 24, icon: '⚔️' },
+    { code: 'OT-07', name: 'القضاة', testament: 'العهد القديم', chapters: 21, icon: '🛡️' },
+    { code: 'OT-08', name: 'راعوث', testament: 'العهد القديم', chapters: 4, icon: '🌾' },
+    { code: 'OT-09', name: 'صموئيل الأول', testament: 'العهد القديم', chapters: 31, icon: '👑' },
+    { code: 'OT-10', name: 'صموئيل الثاني', testament: 'العهد القديم', chapters: 24, icon: '👑' },
+    { code: 'OT-11', name: 'الملوك الأول', testament: 'العهد القديم', chapters: 22, icon: '🏛️' },
+    { code: 'OT-12', name: 'الملوك الثاني', testament: 'العهد القديم', chapters: 25, icon: '🏛️' },
+    { code: 'OT-13', name: 'أخبار الأيام الأول', testament: 'العهد القديم', chapters: 29, icon: '📖' },
+    { code: 'OT-14', name: 'أخبار الأيام الثاني', testament: 'العهد القديم', chapters: 36, icon: '📖' },
+    { code: 'OT-15', name: 'عزرا', testament: 'العهد القديم', chapters: 10, icon: '🧱' },
+    { code: 'OT-16', name: 'نحميا', testament: 'العهد القديم', chapters: 13, icon: '🏰' },
+    { code: 'OT-17', name: 'أستير', testament: 'العهد القديم', chapters: 10, icon: '👸' },
+    { code: 'OT-18', name: 'أيوب', testament: 'العهد القديم', chapters: 42, icon: '⏳' },
+    { code: 'OT-19', name: 'المزامير', testament: 'العهد القديم', chapters: 150, icon: '🎵' },
+    { code: 'OT-20', name: 'الأمثال', testament: 'العهد القديم', chapters: 31, icon: '💡' },
+    { code: 'OT-21', name: 'الجامعة', testament: 'العهد القديم', chapters: 12, icon: '⚖️' },
+    { code: 'OT-22', name: 'نشيد الأنشاد', testament: 'العهد القديم', chapters: 8, icon: '🌹' },
+    { code: 'OT-23', name: 'إشعياء', testament: 'العهد القديم', chapters: 66, icon: '📣' },
+    { code: 'OT-24', name: 'إرميا', testament: 'العهد القديم', chapters: 52, icon: '💧' },
+    { code: 'OT-25', name: 'مراثي إرميا', testament: 'العهد القديم', chapters: 5, icon: '🕯️' },
+    { code: 'OT-26', name: 'حزقيال', testament: 'العهد القديم', chapters: 48, icon: '🦅' },
+    { code: 'OT-27', name: 'دانيال', testament: 'العهد القديم', chapters: 12, icon: '🦁' },
+    { code: 'OT-28', name: 'هوشع', testament: 'العهد القديم', chapters: 14, icon: '❤️' },
+    { code: 'OT-29', name: 'يوئيل', testament: 'العهد القديم', chapters: 3, icon: '🌩️' },
+    { code: 'OT-30', name: 'عاموس', testament: 'العهد القديم', chapters: 9, icon: '⚖️' },
+    { code: 'OT-31', name: 'عوبديا', testament: 'العهد القديم', chapters: 1, icon: '⛰️' },
+    { code: 'OT-32', name: 'يونان', testament: 'العهد القديم', chapters: 4, icon: '🐋' },
+    { code: 'OT-33', name: 'ميخا', testament: 'العهد القديم', chapters: 7, icon: '🌟' },
+    { code: 'OT-34', name: 'ناحوم', testament: 'العهد القديم', chapters: 3, icon: '⚡' },
+    { code: 'OT-35', name: 'حبقوق', testament: 'العهد القديم', chapters: 3, icon: '🔭' },
+    { code: 'OT-36', name: 'صفنيا', testament: 'العهد القديم', chapters: 3, icon: '🌅' },
+    { code: 'OT-37', name: 'حجي', testament: 'العهد القديم', chapters: 2, icon: '🏗️' },
+    { code: 'OT-38', name: 'زكريا', testament: 'العهد القديم', chapters: 14, icon: '🌿' },
+    { code: 'OT-39', name: 'ملاخي', testament: 'العهد القديم', chapters: 4, icon: '☀️' },
+    { code: 'NT-01', name: 'إنجيل متى', testament: 'العهد الجديد', chapters: 28, icon: '✝️' },
+    { code: 'NT-02', name: 'إنجيل مرقس', testament: 'العهد الجديد', chapters: 16, icon: '🦁' },
+    { code: 'NT-03', name: 'إنجيل لوقا', testament: 'العهد الجديد', chapters: 24, icon: '🐂' },
+    { code: 'NT-04', name: 'إنجيل يوحنا', testament: 'العهد الجديد', chapters: 21, icon: '🦅' },
+    { code: 'NT-05', name: 'أعمال الرسل', testament: 'العهد الجديد', chapters: 28, icon: '🔥' },
+    { code: 'NT-06', name: 'رومية', testament: 'العهد الجديد', chapters: 16, icon: '✉️' },
+    { code: 'NT-07', name: 'كورنثوس الأولى', testament: 'العهد الجديد', chapters: 16, icon: '✉️' },
+    { code: 'NT-08', name: 'كورنثوس الثانية', testament: 'العهد الجديد', chapters: 13, icon: '✉️' },
+    { code: 'NT-09', name: 'غلاطية', testament: 'العهد الجديد', chapters: 6, icon: '✉️' },
+    { code: 'NT-10', name: 'أفسس', testament: 'العهد الجديد', chapters: 6, icon: '🛡️' },
+    { code: 'NT-11', name: 'فيلبي', testament: 'العهد الجديد', chapters: 4, icon: '😊' },
+    { code: 'NT-12', name: 'كولوسي', testament: 'العهد الجديد', chapters: 4, icon: '✉️' },
+    { code: 'NT-13', name: 'تسالونيكي الأولى', testament: 'العهد الجديد', chapters: 5, icon: '✉️' },
+    { code: 'NT-14', name: 'تسالونيكي الثانية', testament: 'العهد الجديد', chapters: 3, icon: '✉️' },
+    { code: 'NT-15', name: 'تيموثاوس الأولى', testament: 'العهد الجديد', chapters: 6, icon: '📖' },
+    { code: 'NT-16', name: 'تيموثاوس الثانية', testament: 'العهد الجديد', chapters: 4, icon: '📖' },
+    { code: 'NT-17', name: 'تيطس', testament: 'العهد الجديد', chapters: 3, icon: '📖' },
+    { code: 'NT-18', name: 'فليمون', testament: 'العهد الجديد', chapters: 1, icon: '🤝' },
+    { code: 'NT-19', name: 'العبرانيين', testament: 'العهد الجديد', chapters: 13, icon: '⛪' },
+    { code: 'NT-20', name: 'رسالة يعقوب', testament: 'العهد الجديد', chapters: 5, icon: '🛠️' },
+    { code: 'NT-21', name: 'بطرس الأولى', testament: 'العهد الجديد', chapters: 5, icon: '🪨' },
+    { code: 'NT-22', name: 'بطرس الثانية', testament: 'العهد الجديد', chapters: 3, icon: '🪨' },
+    { code: 'NT-23', name: 'يوحنا الأولى', testament: 'العهد الجديد', chapters: 5, icon: '❤️' },
+    { code: 'NT-24', name: 'يوحنا الثانية', testament: 'العهد الجديد', chapters: 1, icon: '✉️' },
+    { code: 'NT-25', name: 'يوحنا الثالثة', testament: 'العهد الجديد', chapters: 1, icon: '✉️' },
+    { code: 'NT-26', name: 'رسالة يهوذا', testament: 'العهد الجديد', chapters: 1, icon: '🛡️' },
+    { code: 'NT-27', name: 'سفر الرؤيا', testament: 'العهد الجديد', chapters: 22, icon: '👑' }
+  ];
+
+  const SEED_BIBLE_QUESTIONS = [
+    { id: 'BQ-0001', bookCode: 'OT-01', bookName: 'التكوين', testament: 'العهد القديم', chapter: 1, difficulty: 'تعليمي للأطفال', question: 'ماذا خلق الله في اليوم الأول لكي نرى به؟', options: ['النور', 'السيارات', 'البيوت', 'المدارس'], answer: 'النور', explanation: 'في بداية الخليقة خلق الله النور الجميل وفصله عن الظلام، فدعا الله النور نهاراً والظلمة ليلاً.', source: 'تكوين 1 : 3-5' },
+    { id: 'BQ-0002', bookCode: 'OT-01', bookName: 'التكوين', testament: 'العهد القديم', chapter: 6, difficulty: 'تعليمي للأطفال', question: 'من هو رجل الله الذي بنى السفينة الكبيرة (الفلك)؟', options: ['نوح', 'يونان', 'داود', 'بطرس'], answer: 'نوح', explanation: 'أمر الله نوحاً ببناء الفلك الكبير ليحفظ أسرته والحيوانات من الطوفان.', source: 'تكوين 6 : 9-14' },
+    { id: 'BQ-0003', bookCode: 'OT-02', bookName: 'الخروج', testament: 'العهد القديم', chapter: 14, difficulty: 'سهل', question: 'ماذا استخدم موسى بأمر الرب ليشق البحر الأحمر؟', options: ['عصاه', 'سيفه', 'تابوت العهد', 'بوقاً من فضة'], answer: 'عصاه', explanation: 'أمر الرب موسى أن يرفع عصاه ويمد يده على البحر فانشق الماء وعبر بنو إسرائيل على اليابسة.', source: 'خروج 14 : 16-22' },
+    { id: 'BQ-0004', bookCode: 'OT-19', bookName: 'المزامير', testament: 'العهد القديم', chapter: 23, difficulty: 'سهل', question: 'بأي عبارة يبدأ المزمور الثالث والعشرون لداود؟', options: ['الرب راعيّ فلا يعوزني شيء', 'طوبى للرجل الذي لم يسلك في مشورة الأشرار', 'ارحمني يا الله كعظيم رحمتك', 'الساكن في ستر العلي'], answer: 'الرب راعيّ فلا يعوزني شيء', explanation: 'يُعرف مزمور 23 بمزمور الراعي الصالح الذي يطمئن فيه داود لعناية الله وحمايته.', source: 'مزمور 23 : 1-3' },
+    { id: 'BQ-0005', bookCode: 'OT-11', bookName: 'الملوك الأول', testament: 'العهد القديم', chapter: 18, difficulty: 'متوسط', question: 'على أي جبل تحدى إيليا النبي أنبياء البعل؟', options: ['جبل الكرمل', 'جبل طابور', 'جبل حرمون', 'جبل نبو'], answer: 'جبل الكرمل', explanation: 'جمع إيليا كل إسرائيل وأنبياء البعل إلى جبل الكرمل ليظهر الله الحقيقي الذي يجيب بالنار.', source: '1 ملوك 18 : 19-38' },
+    { id: 'BQ-0006', bookCode: 'NT-02', bookName: 'إنجيل مرقس', testament: 'العهد الجديد', chapter: 2, difficulty: 'متوسط', question: 'كيف أدخل الأصدقاء الأربعة الرجل المفلوج إلى يسوع في كفرناحوم؟', options: ['نقبوا السقف ودلّوا السرير', 'انتظروا حتى خرج يسوع للشارع', 'أدخلوه من الباب الخلفي', 'حملوه عبر النافذة'], answer: 'نقبوا السقف ودلّوا السرير', explanation: 'لشدة الزحام حول الباب، صعدوا إلى السطح وكشفوا السقف ودلّوا السرير أمام يسوع الذي غفر خطاياه وشفاه.', source: 'مرقس 2 : 4-11' },
+    { id: 'BQ-0007', bookCode: 'NT-10', bookName: 'أفسس', testament: 'العهد الجديد', chapter: 6, difficulty: 'متقدم', question: 'ما هي القطعة التي تمثل "كلمة الله" في سلاح الله الكامل؟', options: ['سيف الروح', 'ترس الإيمان', 'درع البر', 'خوذة الخلاص'], answer: 'سيف الروح', explanation: 'أوضح بولس الرسول أن المؤمن يثبت في الجهاد الروحي بالحق والبر والإيمان والخلاص، ويستخدم سيف الروح الذي هو كلمة الله.', source: 'أفسس 6 : 14-17' },
+    { id: 'BQ-0008', bookCode: 'NT-19', bookName: 'العبرانيين', testament: 'العهد الجديد', chapter: 7, difficulty: 'متعمق', question: 'على رتبة أي كاهن عظيم دُعي السيد المسيح رئيس كهنة إلى الأبد؟', options: ['ملكي صادق', 'هارون', 'أليعازر', 'صادوق'], answer: 'ملكي صادق', explanation: 'يشير النص في العبرانيين إلى نبوة المزمور 110 بأن كهنوت المسيح أبدي وثابت على رتبة ملكي صادق.', source: 'عبرانيين 7 : 17' }
+  ];
+
+  const DEFAULT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbyvw-MlEWyfHcV7pILaOXDoxPxuKk-LwHsZS_ewtiB2leXRE08jYX4f9umUZ1g4P5Ax/exec';
+  const DEFAULT_MOBILE_URL = 'https://remonsoter.github.io/quiz-mobile-qr/Player_Mobile_QR.html';
+  const roomCode = 'BIBLE-' + Math.floor(1000 + Math.random() * 9000);
+
+  let audioCtx = null;
+  function playTone(type) {
+    if (!state.soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+
+      if (type === 'join') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(780, now + 0.14);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.17);
+      } else if (type === 'right') {
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+          gain.gain.setValueAtTime(0.18, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.24);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.11); osc.stop(now + idx * 0.11 + 0.25);
+        });
+      } else if (type === 'wrong') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.linearRampToValueAtTime(155, now + 0.28);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.31);
+      } else if (type === 'reveal') {
+        [440, 554.37, 659.25].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.12, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.22);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.08); osc.stop(now + idx * 0.08 + 0.23);
+        });
+      }
+    } catch (_) {}
+  }
+
+  const state = {
+    scriptUrl: DEFAULT_EXEC_URL,
+    mobileBaseUrl: localStorage.getItem('bible_qr_mobile_base') || DEFAULT_MOBILE_URL,
+    soundEnabled: true,
+    selectedDifficulty: 'سهل',
+    mixEnabled: true,
+    timerEnabled: true,
+    timerPaused: false,
+    testamentFilter: 'ALL',
+    selectedBook: 'ALL',
+    players: [],
+    books: BOOKS_66,
+    questions: [...SEED_BIBLE_QUESTIONS],
+    leaderboard: [],
+    deck: [],
+    qIdx: 0,
+    timer: 30,
+    interval: null,
+    autoNextTimer: null,
+    autoNextSec: 5,
+    autoNextPaused: false,
+    questionClosed: false,
+    peer: null,
+    connections: {}
+  };
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    document.getElementById('roomCodeText').textContent = roomCode;
+    localStorage.setItem('bible_qr_script_url', DEFAULT_EXEC_URL);
+    document.getElementById('scriptUrlInput').value = state.scriptUrl;
+    document.getElementById('mobileBaseInput').value = state.mobileBaseUrl;
+
+    const cached = localStorage.getItem('bible_qr_cache');
+    if (cached) {
+      try {
+        const d = JSON.parse(cached);
+        if (Array.isArray(d.questions) && d.questions.length) state.questions = d.questions;
+        if (Array.isArray(d.books) && d.books.length) state.books = d.books;
+        if (Array.isArray(d.leaderboard)) state.leaderboard = d.leaderboard;
+      } catch (_) {}
+    }
+
+    populateGenBookDropdown();
+    renderBooksGrid();
+    renderPlayers();
+    updateMixState();
+    updateTimerConfig();
+    updateScopeBadge();
+    renderQrCode();
+    initPeerHost();
+
+    await syncFromSheet();
+  });
+
+  function toggleSound() {
+    state.soundEnabled = !state.soundEnabled;
+    const btn = document.getElementById('soundToggleBtn');
+    btn.textContent = state.soundEnabled ? '🔊 الصوت: يعمل' : '🔇 الصوت: مكتوم';
+    btn.classList.toggle('active-mode', state.soundEnabled);
+    if (state.soundEnabled) playTone('join');
+  }
+
+  function updateMixState() {
+    state.mixEnabled = document.getElementById('mixToggle').checked;
+    refreshMixHint();
+  }
+
+  function updateTimerConfig() {
+    state.timerEnabled = document.getElementById('timerEnabledToggle').checked;
+    refreshMixHint();
+    applyTimerDisplayState();
+  }
+
+  function refreshMixHint() {
+    const mixTxt = state.mixEnabled ? 'خلط الأسئلة مفعّل' : 'ترتيب مباشر';
+    const tmTxt = state.timerEnabled ? 'التايمر يعمل' : 'التايمر ملغي';
+    document.getElementById('mixHintText').textContent = `${mixTxt} • ${tmTxt}`;
+  }
+
+  function populateGenBookDropdown() {
+    const sel = document.getElementById('genBookSelect');
+    sel.innerHTML = '<option value="الكل">🌐 كل الأسفار</option>';
+    state.books.forEach(b => {
+      const opt = document.createElement('option');
+      opt.value = b.name;
+      opt.textContent = `${b.name} (${b.chapters} إصحاح)`;
+      sel.appendChild(opt);
+    });
+  }
+
+  function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+  function showScreen(id) {
+    clearAllTimers();
+    ['lobbySectionWrapper', 'gameScreen', 'resultsScreen', 'leaderboardScreen'].forEach(s => document.getElementById(s).classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+    if (id === 'leaderboardScreen') renderSavedLeaderboard();
+  }
+
+  function clearAllTimers() {
+    clearInterval(state.interval);
+    clearInterval(state.autoNextTimer);
+    state.interval = null;
+    state.autoNextTimer = null;
+  }
+
+  function selectDifficulty(level) {
+    state.selectedDifficulty = level;
+    document.querySelectorAll('.level-pill').forEach(el => {
+      el.classList.toggle('selected', el.dataset.level === level);
+    });
+    document.getElementById('selectedLevelBadge').textContent = 'المستوى: ' + level;
+    renderBooksGrid();
+    updateScopeBadge();
+  }
+
+  function setTestamentFilter(t) {
+    state.testamentFilter = t;
+    state.selectedBook = 'ALL';
+    document.getElementById('tabALL').classList.toggle('active-tab', t === 'ALL');
+    document.getElementById('tabOT').classList.toggle('active-tab', t === 'العهد القديم');
+    document.getElementById('tabNT').classList.toggle('active-tab', t === 'العهد الجديد');
+    document.getElementById('chFromInput').value = 1;
+    document.getElementById('chToInput').value = 150;
+    renderBooksGrid();
+    updateScopeBadge();
+  }
+
+  function selectBook(code) {
+    state.selectedBook = code;
+    const book = state.books.find(b => b.code === code);
+    if (book) {
+      document.getElementById('chFromInput').value = 1;
+      document.getElementById('chToInput').value = book.chapters;
+      document.getElementById('chFromInput').max = book.chapters;
+      document.getElementById('chToInput').max = book.chapters;
+    } else {
+      document.getElementById('chFromInput').value = 1;
+      document.getElementById('chToInput').value = 150;
+    }
+    renderBooksGrid();
+    updateScopeBadge();
+  }
+
+  function renderBooksGrid() {
+    const grid = document.getElementById('booksGrid');
+    const search = document.getElementById('bookSearchInput').value.trim();
+    grid.innerHTML = '';
+
+    const allCard = document.createElement('div');
+    allCard.className = 'cat-card' + (state.selectedBook === 'ALL' ? ' selected' : '');
+    allCard.innerHTML = `<div style="font-size:1.3rem;">🌐</div><div style="font-weight:800; font-size:0.85rem;">كل الأسفار</div><div style="font-size:0.74rem; color:var(--muted);">شامل</div>`;
+    allCard.onclick = () => selectBook('ALL');
+    grid.appendChild(allCard);
+
+    state.books.forEach(b => {
+      if (state.testamentFilter !== 'ALL' && b.testament !== state.testamentFilter) return;
+      if (search && !b.name.includes(search)) return;
+      const cnt = state.questions.filter(q => {
+        const matchB = (q.bookCode === b.code || q.bookName === b.name);
+        const matchD = (state.mixEnabled || (q.difficulty || '').trim() === state.selectedDifficulty);
+        return matchB && matchD;
+      }).length;
+      const card = document.createElement('div');
+      card.className = 'cat-card' + (state.selectedBook === b.code ? ' selected' : '');
+      card.innerHTML = `
+        <div style="font-size:1.25rem;">${b.icon || '📖'}</div>
+        <div style="font-weight:800; font-size:0.84rem; margin-top:2px;">${b.name}</div>
+        <div style="font-size:0.72rem; color:var(--muted);">${b.chapters} إصحاح • ${cnt} س</div>
+      `;
+      card.onclick = () => selectBook(b.code);
+      grid.appendChild(card);
+    });
+  }
+
+  function getFilteredPool() {
+    const chFrom = Number(document.getElementById('chFromInput').value) || 1;
+    const chTo = Number(document.getElementById('chToInput').value) || 150;
+    return state.questions.filter(q => {
+      if (!state.mixEnabled && (q.difficulty || '').trim() !== state.selectedDifficulty) return false;
+      if (state.testamentFilter !== 'ALL' && q.testament !== state.testamentFilter) return false;
+      if (state.selectedBook !== 'ALL') {
+        const b = state.books.find(x => x.code === state.selectedBook);
+        if (q.bookCode !== state.selectedBook && (!b || q.bookName !== b.name)) return false;
+      }
+      const ch = Number(q.chapter) || 1;
+      return ch >= chFrom && ch <= chTo;
+    });
+  }
+
+  function updateScopeBadge() {
+    const chFrom = Number(document.getElementById('chFromInput').value) || 1;
+    const chTo = Number(document.getElementById('chToInput').value) || 150;
+    const book = state.books.find(b => b.code === state.selectedBook);
+    let label = book ? `${book.name} (إصحاح ${chFrom} إلى ${chTo})` : (state.testamentFilter === 'ALL' ? 'كل الكتاب المقدس' : state.testamentFilter);
+    document.getElementById('selectedScopeBadge').textContent = label;
+    document.getElementById('statQCount').textContent = state.questions.length;
+    document.getElementById('matchingQCount').textContent = getFilteredPool().length;
+    document.getElementById('playersCount').textContent = state.players.length;
+  }
+
+  function getJoinUrl() {
+    let base = (state.mobileBaseUrl || DEFAULT_MOBILE_URL).trim();
+    const sep = base.includes('?') ? '&' : '?';
+    return `${base}${sep}room=${encodeURIComponent(roomCode)}`;
+  }
+
+  function copyJoinUrl() {
+    const u = getJoinUrl();
+    navigator.clipboard?.writeText(u);
+    alert('تم نسخ رابط دخول المتسابقين:\n' + u);
+  }
+
+  function saveMobileBase() {
+    state.mobileBaseUrl = document.getElementById('mobileBaseInput').value.trim() || DEFAULT_MOBILE_URL;
+    localStorage.setItem('bible_qr_mobile_base', state.mobileBaseUrl);
+    closeModal('mobileBaseModal');
+    renderQrCode();
+  }
+
+  function renderQrCode() {
+    const url = getJoinUrl();
+    const container = document.getElementById('qrContainer');
+    container.innerHTML = '';
+
+    const qrBoxEl = document.createElement('div');
+    qrBoxEl.style.padding = '4px';
+    container.appendChild(qrBoxEl);
+
+    try {
+      new QRCode(qrBoxEl, {
+        text: url,
+        width: 176,
+        height: 176,
+        colorDark: '#0f172a',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    } catch (_) {
+      const img = document.createElement('img');
+      img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(url);
+      img.alt = 'QR Code';
+      img.width = 176;
+      img.height = 176;
+      container.appendChild(img);
+    }
+
+    const label = document.createElement('div');
+    label.style.cssText = 'font-size:0.74rem; color:#334155; max-width:190px; word-break:break-all; margin-top:6px;';
+    label.textContent = url;
+    container.appendChild(label);
+  }
+
+  function initPeerHost() {
+    if (typeof Peer === 'undefined') {
+      document.getElementById('peerStatusText').textContent = 'وضع الإدخال اليدوي / المحلي جاهز';
+      return;
+    }
+    try {
+      const hostId = 'TVQUIZ-' + roomCode.replace(/[^A-Z0-9]/gi, '');
+      state.peer = new Peer(hostId);
+      state.peer.on('open', () => {
+        document.getElementById('peerStatusText').textContent = '🟢 الغرفة مفتوحة لاستقبال المتسابقين بالـ QR';
+      });
+      state.peer.on('connection', (conn) => {
+        conn.on('data', (msg) => handleMobileMessage(conn, msg));
+      });
+      state.peer.on('error', () => {
+        document.getElementById('peerStatusText').textContent = 'وضع العمل المباشر جاهز';
+      });
+    } catch (_) {}
+  }
+
+  function handleMobileMessage(conn, msg) {
+    if (!msg || !msg.type) return;
+    if (msg.type === 'join') {
+      const name = String(msg.playerName || '').trim();
+      if (!name) return;
+      let existing = state.players.find(p => p.name === name);
+      if (!existing) {
+        existing = { name, peerId: conn.peer, asked: 0, correct: 0, points: 0, bonus: 0, answeredCurrent: false, lastRight: null };
+        state.players.push(existing);
+        playTone('join');
+      } else {
+        existing.peerId = conn.peer;
+      }
+      state.connections[name] = conn;
+      renderPlayers();
+      updateScopeBadge();
+      conn.send({ type: 'joined', ok: true, playerName: name, roomCode });
+    } else if (msg.type === 'answer') {
+      recordSoloAnswer(String(msg.playerName || '').trim(), String(msg.option || '').trim());
+    }
+  }
+
+  function addSoloPlayer() {
+    const inp = document.getElementById('playerNameInput');
+    const name = inp.value.trim();
+    if (!name) return;
+    if (!state.players.some(p => p.name === name)) {
+      state.players.push({ name, peerId: null, asked: 0, correct: 0, points: 0, bonus: 0, answeredCurrent: false, lastRight: null });
+      playTone('join');
+      renderPlayers();
+      updateScopeBadge();
+    }
+    inp.value = '';
+  }
+
+  function removeSoloPlayer(idx) {
+    state.players.splice(idx, 1);
+    renderPlayers();
+    updateScopeBadge();
+  }
+
+  function renderPlayers() {
+    const list = document.getElementById('playersList');
+    list.innerHTML = '';
+    if (state.players.length === 0) {
+      list.innerHTML = '<div style="color:var(--muted); font-size:0.88rem;">لا يوجد متسابقون بعد — امسح الـ QR من الموبايل أو أضف اسماً.</div>';
+      return;
+    }
+    state.players.forEach((p, i) => {
+      const row = document.createElement('div');
+      row.className = 'player-row';
+      row.innerHTML = `<span>🧑 ${p.name}</span><button class="btn btn-red" style="padding:4px 10px; font-size:0.8rem;" onclick="removeSoloPlayer(${i})">حذف</button>`;
+      list.appendChild(row);
+    });
+  }
+
+  function saveScriptUrl() {
+    state.scriptUrl = document.getElementById('scriptUrlInput').value.trim() || DEFAULT_EXEC_URL;
+    localStorage.setItem('bible_qr_script_url', state.scriptUrl);
+    closeModal('linkModal');
+    syncFromSheet();
+  }
+
+  function fetchViaJsonp(url, timeoutMs = 12000) {
+    return new Promise((resolve, reject) => {
+      const cb = 'bibleCb_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
+      const sc = document.createElement('script');
+      let done = false;
+      const t = setTimeout(() => { if (!done) { done = true; clean(); reject(new Error('انتهت مهلة الاتصال')); } }, timeoutMs);
+      function clean() { clearTimeout(t); sc.remove(); try { delete window[cb]; } catch (_) {} }
+      window[cb] = (d) => { if (!done) { done = true; clean(); resolve(d); } };
+      const sep = url.includes('?') ? '&' : '?';
+      sc.src = `${url}${sep}action=getAll&callback=${cb}&_t=${Date.now()}`;
+      sc.onerror = () => { if (!done) { done = true; clean(); reject(new Error('فشل الاتصال بالـ Web App')); } };
+      document.body.appendChild(sc);
+    });
+  }
+
+  async function syncFromSheet() {
+    const st = document.getElementById('syncStatus');
+    const url = state.scriptUrl || DEFAULT_EXEC_URL;
+    st.textContent = '⏳ جاري تحميل الأسئلة من Google Sheet...';
+    try {
+      let data = null;
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const r = await fetch(`${url}${sep}action=getAll&_t=${Date.now()}`);
+        data = await r.json();
+      } catch (_) {
+        data = await fetchViaJsonp(url);
+      }
+      if (data && data.status === 'success') {
+        if (Array.isArray(data.questions) && data.questions.length) state.questions = data.questions;
+        if (Array.isArray(data.books) && data.books.length) state.books = data.books;
+        if (Array.isArray(data.leaderboard)) state.leaderboard = data.leaderboard;
+        localStorage.setItem('bible_qr_cache', JSON.stringify(data));
+        populateGenBookDropdown();
+        renderBooksGrid();
+        updateScopeBadge();
+        st.textContent = `✅ متصل بالشيت • تم تحميل ${state.questions.length} سؤالاً من الكتاب المقدس`;
+      }
+    } catch (e) {
+      st.textContent = '⚠️ وضع العمل المحلي نشط حالياً';
+    }
+  }
+
+  async function triggerSheetGeneration() {
+    const url = state.scriptUrl || DEFAULT_EXEC_URL;
+    const genSt = document.getElementById('genStatusText');
+    genSt.textContent = '⏳ جاري التوليد بالذكاء الاصطناعي في Google Sheet...';
+    try {
+      await fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'generateInSheet',
+          bookName: document.getElementById('genBookSelect').value || 'الكل',
+          difficulty: document.getElementById('genDifficultySelect').value || 'سهل',
+          chFrom: Number(document.getElementById('genChFromInput').value) || 1,
+          chTo: Number(document.getElementById('genChToInput').value) || 150,
+          count: Number(document.getElementById('genCountInput').value) || 25
+        })
+      });
+      genSt.textContent = '✅ تم إرسال أمر التوليد للشيت! جاري تحديث الأسئلة...';
+      setTimeout(async () => {
+        await syncFromSheet();
+        closeModal('generateModal');
+      }, 3000);
+    } catch (_) {
+      genSt.textContent = '⚠️ تعذر الاتصال بالشيت.';
+    }
+  }
+
+  function getTimerForDifficulty(diff) {
+    if (diff === 'تعليمي للأطفال') return 40;
+    if (diff === 'سهل') return 35;
+    if (diff === 'متوسط') return 30;
+    if (diff === 'متقدم') return 25;
+    if (diff === 'متعمق') return 25;
+    return 30;
+  }
+
+  function startBibleGame() {
+    if (state.players.length === 0) {
+      state.players.push({ name: 'متسابق 1', peerId: null, asked: 0, correct: 0, points: 0, bonus: 0, answeredCurrent: false, lastRight: null });
+    }
+    let pool = getFilteredPool();
+    if (pool.length === 0) {
+      alert('لا توجد أسئلة مطابقة لهذا الاختيار حالياً؛ سيتم التشغيل من كل الأسئلة المتاحة.');
+      pool = [...state.questions];
+    }
+    if (state.mixEnabled) {
+      pool.sort(() => Math.random() - 0.5);
+    }
+    const count = Number(document.getElementById('qCountSelect').value) || 10;
+    state.deck = pool.slice(0, Math.min(count, pool.length));
+    state.qIdx = 0;
+
+    state.players.forEach(p => { p.asked = 0; p.correct = 0; p.points = 0; p.bonus = 0; p.answeredCurrent = false; p.lastRight = null; });
+    showScreen('gameScreen');
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    clearAllTimers();
+    state.questionClosed = false;
+    state.timerPaused = false;
+    state.autoNextPaused = false;
+
+    const q = state.deck[state.qIdx];
+    state.timer = getTimerForDifficulty(q.difficulty);
+    state.players.forEach(p => { p.answeredCurrent = false; p.lastRight = null; });
+
+    document.getElementById('qIndexBadge').textContent = `سؤال ${state.qIdx + 1} / ${state.deck.length}`;
+    document.getElementById('qBookBadge').textContent = `📖 ${q.bookName} — إصحاح ${q.chapter}`;
+    document.getElementById('qDiffBadge').textContent = `🎯 المستوى: ${q.difficulty || state.selectedDifficulty}`;
+    document.getElementById('questionText').textContent = q.question;
+    document.getElementById('explainBox').classList.add('hidden');
+    document.getElementById('autoNextBanner').classList.add('hidden');
+    document.getElementById('nextBtn').classList.add('hidden');
+
+    const grid = document.getElementById('optionsGrid');
+    grid.innerHTML = '';
+    const labels = ['أ', 'ب', 'ج', 'د'];
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.dataset.val = opt;
+      btn.innerHTML = `<span class="badge">${labels[i] || (i + 1)}</span><span>${opt}</span>`;
+      btn.onclick = () => {
+        const target = state.players.find(p => !p.answeredCurrent) || state.players[0];
+        if (target) recordSoloAnswer(target.name, opt);
+      };
+      grid.appendChild(btn);
+    });
+
+    Object.values(state.connections).forEach(conn => {
+      try {
+        conn.send({ type: 'question', qIndex: state.qIdx + 1, total: state.deck.length, question: q.question, options: q.options });
+      } catch (_) {}
+    });
+
+    renderLiveScores();
+    applyTimerDisplayState();
+    startQuestionCountdown();
+  }
+
+  function startQuestionCountdown() {
+    clearInterval(state.interval);
+    if (!state.timerEnabled || state.timerPaused || state.questionClosed) return;
+    state.interval = setInterval(() => {
+      if (!state.timerEnabled || state.timerPaused || state.questionClosed) return;
+      state.timer--;
+      applyTimerDisplayState();
+      if (state.timer <= 0) {
+        clearInterval(state.interval);
+        revealAnswerNow(true);
+      }
+    }, 1000);
+  }
+
+  function applyTimerDisplayState() {
+    const box = document.getElementById('timerBox');
+    const secEl = document.getElementById('timerSec');
+    const pauseBtn = document.getElementById('pauseResumeTimerBtn');
+    const disableBtn = document.getElementById('disableTimerBtn');
+
+    box.classList.remove('danger', 'paused');
+    if (!state.timerEnabled) {
+      secEl.textContent = 'متوقف';
+      box.classList.add('paused');
+      pauseBtn.classList.add('hidden');
+      disableBtn.textContent = '⏱️ تشغيل التايمر';
+    } else {
+      secEl.textContent = state.timer;
+      pauseBtn.classList.remove('hidden');
+      disableBtn.textContent = '🚫 إلغاء التايمر';
+      if (state.timerPaused) {
+        box.classList.add('paused');
+        pauseBtn.textContent = '▶️ استئناف التايمر';
+      } else {
+        pauseBtn.textContent = '⏸️ إيقاف التايمر';
+        if (state.timer <= 7) box.classList.add('danger');
+      }
+    }
+  }
+
+  function togglePauseTimer() {
+    if (!state.timerEnabled || state.questionClosed) return;
+    state.timerPaused = !state.timerPaused;
+    applyTimerDisplayState();
+    if (!state.timerPaused) startQuestionCountdown();
+    else clearInterval(state.interval);
+  }
+
+  function toggleDisableTimer() {
+    state.timerEnabled = !state.timerEnabled;
+    document.getElementById('timerEnabledToggle').checked = state.timerEnabled;
+    state.timerPaused = false;
+    refreshMixHint();
+    applyTimerDisplayState();
+    if (state.timerEnabled && !state.questionClosed) startQuestionCountdown();
+    else clearInterval(state.interval);
+  }
+
+  function recordSoloAnswer(playerName, chosenOption) {
+    if (state.questionClosed) return;
+    const player = state.players.find(p => p.name === playerName);
+    if (!player || player.answeredCurrent) return;
+
+    const q = state.deck[state.qIdx];
+    player.answeredCurrent = true;
+    player.asked++;
+
+    const isRight = chosenOption.trim() === q.answer.trim();
+    player.lastRight = isRight;
+
+    if (isRight) {
+      player.correct++;
+      player.points += 10;
+      if (state.timerEnabled) player.bonus += Math.max(0, state.timer);
+      playTone('right');
+    } else {
+      playTone('wrong');
+    }
+
+    const conn = state.connections[player.name];
+    if (conn) {
+      try { conn.send({ type: 'result', isRight, totalScore: player.points + player.bonus }); } catch (_) {}
+    }
+
+    renderLiveScores();
+
+    if (state.players.every(p => p.answeredCurrent)) {
+      revealAnswerNow(true);
+    }
+  }
+
+  function renderLiveScores() {
+    const strip = document.getElementById('liveScoresStrip');
+    strip.innerHTML = '';
+    let answeredCnt = 0;
+    state.players.forEach(p => {
+      if (p.answeredCurrent) answeredCnt++;
+      const chip = document.createElement('div');
+      let cls = 'score-chip';
+      let icon = '';
+      if (p.answeredCurrent) {
+        if (p.lastRight === true) { cls += ' answered-right'; icon = '✅'; }
+        else if (p.lastRight === false) { cls += ' answered-wrong'; icon = '❌'; }
+        else { icon = '✓'; }
+      }
+      chip.className = cls;
+      chip.textContent = `${p.name}: ${p.points + p.bonus} ن ${icon}`;
+      strip.appendChild(chip);
+    });
+    document.getElementById('answeredCountBadge').textContent = `إجابات المتسابقين: ${answeredCnt} / ${state.players.length}`;
+  }
+
+  function revealAnswerNow(enableAutoNext = true) {
+    clearInterval(state.interval);
+    if (state.questionClosed) return;
+    state.questionClosed = true;
+    playTone('reveal');
+
+    const q = state.deck[state.qIdx];
+    document.querySelectorAll('.opt-btn').forEach(b => {
+      if (b.dataset.val.trim() === q.answer.trim()) b.classList.add('correct');
+    });
+    document.getElementById('explainText').textContent = q.explanation || 'إجابة صحيحة وموثقة من نص الكتاب المقدس.';
+    document.getElementById('sourceText').textContent = '📖 الشاهد الكتابي: ' + (q.source || `${q.bookName} ${q.chapter}`);
+    document.getElementById('explainBox').classList.remove('hidden');
+    document.getElementById('nextBtn').classList.remove('hidden');
+
+    if (enableAutoNext) {
+      startAutoNext5Seconds();
+    }
+  }
+
+  function startAutoNext5Seconds() {
+    clearInterval(state.autoNextTimer);
+    state.autoNextSec = 5;
+    state.autoNextPaused = false;
+    const banner = document.getElementById('autoNextBanner');
+    banner.classList.remove('hidden');
+    updateAutoNextText();
+
+    state.autoNextTimer = setInterval(() => {
+      if (state.autoNextPaused) return;
+      state.autoNextSec--;
+      updateAutoNextText();
+      if (state.autoNextSec <= 0) {
+        clearInterval(state.autoNextTimer);
+        nextQuestion();
+      }
+    }, 1000);
+  }
+
+  function updateAutoNextText() {
+    const el = document.getElementById('autoNextCountdownText');
+    if (state.autoNextPaused) {
+      el.textContent = '⏸️ تم إيقاف الانتقال التلقائي للقراءة — اضغط "الآن" أو "السؤال التالي" عند الانتهاء';
+    } else {
+      el.textContent = `⏳ سينتقل تلقائياً للسؤال التالي خلال ${state.autoNextSec} ثوانٍ...`;
+    }
+  }
+
+  function pauseAutoAdvanceForReading() {
+    state.autoNextPaused = !state.autoNextPaused;
+    updateAutoNextText();
+  }
+
+  function nextQuestion() {
+    clearInterval(state.autoNextTimer);
+    state.qIdx++;
+    if (state.qIdx >= state.deck.length) endRound();
+    else renderQuestion();
+  }
+
+  async function endRound() {
+    clearAllTimers();
+    showScreen('resultsScreen');
+    const roundId = 'B-' + new Date().toISOString().slice(11, 16).replace(':', '');
+    const scopeLabel = document.getElementById('selectedScopeBadge').textContent;
+    const diffLabel = state.mixEnabled ? `مختلط (أساس ${state.selectedDifficulty})` : state.selectedDifficulty;
+
+    const rows = state.players.map(p => {
+      const asked = Math.max(1, p.asked);
+      const wrong = Math.max(0, p.asked - p.correct);
+      const acc = Math.round((p.correct / asked) * 100);
+      const totalScore = p.points + p.bonus;
+      return {
+        playerName: p.name,
+        roundId,
+        scope: scopeLabel,
+        difficulty: diffLabel,
+        totalQuestions: p.asked,
+        correctAnswers: p.correct,
+        wrongAnswers: wrong,
+        accuracy: acc,
+        answerPoints: p.points,
+        speedBonus: p.bonus,
+        totalScore
+      };
+    }).sort((a, b) => b.totalScore - a.totalScore);
+
+    const tbody = document.getElementById('resultsBody');
+    tbody.innerHTML = '';
+    rows.forEach((r, idx) => {
+      tbody.innerHTML += `
+        <tr>
+          <td><strong>#${idx + 1}</strong></td>
+          <td><strong>${r.playerName}</strong></td>
+          <td style="color:#86efac;">${r.correctAnswers}</td>
+          <td style="color:#fca5a5;">${r.wrongAnswers}</td>
+          <td>${r.accuracy}%</td>
+          <td>${r.answerPoints}</td>
+          <td>+${r.speedBonus}</td>
+          <td><strong style="color:var(--gold); font-size:1.15rem;">${r.totalScore}</strong></td>
+        </tr>
+      `;
+    });
+
+    rows.forEach((r, idx) => {
+      state.leaderboard.unshift({
+        rank: '#' + (idx + 1),
+        playerName: r.playerName,
+        roundId: r.roundId,
+        scope: r.scope,
+        difficulty: r.difficulty,
+        totalQuestions: r.totalQuestions,
+        correctAnswers: r.correctAnswers,
+        accuracy: r.accuracy + '%',
+        totalScore: r.totalScore,
+        status: r.accuracy >= 60 ? 'ممتاز 🏆' : 'مراجعة 📖'
+      });
+    });
+
+    const msg = document.getElementById('saveMsg');
+    const url = state.scriptUrl || DEFAULT_EXEC_URL;
+    msg.textContent = '⏳ جاري حفظ ترتيب المتسابقين في Google Sheet...';
+    try {
+      await fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'saveBatchScores', records: rows })
+      });
+      msg.textContent = '✅ تم حفظ النتائج في Google Sheet بنجاح!';
+    } catch (_) {
+      msg.textContent = '⚠️ تم حفظ النتائج محلياً.';
+    }
+  }
+
+  function renderSavedLeaderboard() {
+    const tbody = document.getElementById('savedLeaderboardBody');
+    tbody.innerHTML = '';
+    if (!state.leaderboard.length) {
+      tbody.innerHTML = '<tr><td colspan="8">لا توجد تقارير مسجلة بعد.</td></tr>';
+      return;
+    }
+    state.leaderboard.forEach((item, i) => {
+      const acc = typeof item.accuracy === 'number' ? (item.accuracy * 100).toFixed(1) + '%' : item.accuracy;
+      tbody.innerHTML += `
+        <tr>
+          <td>#${i + 1}</td>
+          <td><strong>${item.playerName}</strong></td>
+          <td>${item.scope || item.roundId || '-'}</td>
+          <td>${item.difficulty || '-'}</td>
+          <td>${item.correctAnswers} / ${item.totalQuestions}</td>
+          <td>${acc}</td>
+          <td><strong style="color:var(--gold);">${item.totalScore}</strong></td>
+          <td>${item.status || '-'}</td>
+        </tr>
+      `;
+    });
+  }
+</script>
+</body>
+</html>
